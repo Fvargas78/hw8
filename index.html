@@ -1,63 +1,129 @@
-<!DOCTYPE html>
-<html lang='en'>
-    <head>
-    <meta charset="utf-8">
-    <meta name="description" content="Homework 8">
-    <link rel="stylesheet" href="style8.css">
-    <link rel="stylesheet" href="css/parts_navigation_table.css" />
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>   
-        <script>
-         function showHint(str) {
-            if (str.length == 0) {
-                document.getElementById("txtHint").innerHTML = "";
-                return;
-            } else {
-                var xmlhttp = new XMLHttpRequest();
-                xmlhttp.onreadystatechange = function() {
-                    if (this.readyState == 4 && this.status == 200) {
-                        document.getElementById("txtHint").innerHTML = this.responseText;
-                    }
-                };
-                xmlhttp.open("GET", "gethint.php?q=" + str, true);
-                xmlhttp.send();
-            }
-        }  
-     </script>
-     <title>Homework 8</title>
-    </head>
-       <body>
-       <h1>Homework 8</h1>
-       <h2> Ajax Applications</h2>
-           
-   <ul class="nav">
-        <li><a class="w3-btn" href="https://fvargas78.github.io/hw1/">Home</a></li>
-        <li><a class="w3-btn" href="https://fvargas78.github.io/hw2/">Homework2</a></li>
-        <li><a class="w3-btn" href="https://fvargas78.github.io/hw3/">Homework3</a></li>
-        <li><a class="w3-btn" href="https://fvargas78.github.io/hw4/">Homework4</a></li>
-        <li><a class="w3-btn" href="https://fvargas78.github.io/hw5/">Homework5</a></li>
-        <li><a class="w3-btn" href="https://fvargas78.github.io/hw6/">Homework6</a></li>
-        <li><a class="w3-btn" href="https://fvargas78.github.io/hw7/">Homework7</a></li>
-        <li><a class="w3-btn" href="https://fvargas78.github.io/hw8/">Homework8</a></li>
-   </ul>         
-           
-<p><b>Start typing a name in the input field below:</b></p>
-<form action="">
-    <label for="fname">First name:</label>
-    <input type="text" id="fname" name="fname" onkeyup="showHint(this.value)">
-</form>
-<p>Suggestions:<span id="txtHint"></span></p>
 
-<hr>
-<p>The REST API of choice is called <em>AirVisual</em>. It is an API that returns the air quality index
-of a location given specific parameters (country, state, city). The type of response is a JSON, which makes it easy to
-incorporate into the web application being built. This API does require a key to access; the type
-of access can range from a limited free account, to one that requires payment.<br> The documentation
-for use of their API can be found <a href="https://api-docs.iqair.com/?version=latest">here</a>.
-</p>
-           
-<figure>
-<img src="https://live.staticflickr.com/65535/51739447405_6ce40a7415_c.jpg" width="400" height="250" alt="word-image">
-    </figure>           
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="AJAX and JSON application by Fabricio Vargas">
+    <title>AJAX Applications | Fabricio Vargas</title>
+    <link rel="stylesheet" href="style8.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>AJAX Applications</h1>
+        <p>Fabricio Vargas | CNIT 133</p>
+    </header>
+
+    <nav>
+        <a href="../portfolio/">My Portfolio</a>
+        <a href="../hw1/">All Projects</a>
+        <a href="../hw7/">Previous Project</a>
+    </nav>
+
+    <main>
+        <section class="card">
+            <h2>Interactive Name Search</h2>
+
+            <p>
+                This application demonstrates asynchronous data retrieval
+                using JavaScript, Fetch API and JSON.
+            </p>
+
+            <label for="fname">First name:</label>
+
+            <input type="text" id="fname"
+                   placeholder="Try Anna or Maria"
+                   autocomplete="off">
+
+            <div class="results">
+                <h3>Suggestions</h3>
+                <p id="txtHint" aria-live="polite">
+                    Loading names...
+                </p>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>About REST APIs</h2>
+
+            <p>
+                REST APIs allow applications to request and exchange
+                information over the internet. JSON is a common format
+                used to transfer this data.
+            </p>
+
+            <p>
+                AirVisual is an example of an API that provides air
+                quality information for different locations.
+            </p>
+
+            <a href="https://api-docs.iqair.com/"
+               target="_blank" rel="noopener">
+                View AirVisual API Documentation
+            </a>
+        </section>
+
+        <section class="card">
+            <h2>Technologies Used</h2>
+            <ul>
+                <li>HTML5</li>
+                <li>CSS3</li>
+                <li>JavaScript</li>
+                <li>Fetch API</li>
+                <li>JSON</li>
+            </ul>
+        </section>
+    </main>
+
+    <footer>
+        <p>Fabricio Vargas | Web Development Projects</p>
+    </footer>
+
+    <script>
+        const input = document.getElementById("fname");
+        const suggestions = document.getElementById("txtHint");
+
+        input.disabled = true;
+
+        async function loadNames() {
+            try {
+                const response = await fetch("names.json");
+
+                if (!response.ok) {
+                    throw new Error("Unable to load names");
+                }
+
+                const names = await response.json();
+
+                input.disabled = false;
+                suggestions.textContent = "Start typing a name.";
+
+                input.addEventListener("input", function () {
+                    const search = input.value.trim().toLowerCase();
+
+                    if (!search) {
+                        suggestions.textContent = "Start typing a name.";
+                        return;
+                    }
+
+                    const matches = names.filter(name =>
+                        name.toLowerCase().startsWith(search)
+                    );
+
+                    suggestions.textContent = matches.length
+                        ? matches.join(", ")
+                        : "No matching names found.";
+                });
+
+            } catch (error) {
+                suggestions.textContent = "Unable to load name suggestions.";
+            }
+        }
+
+        loadNames();
+    </script>
+
 </body>
 </html>
